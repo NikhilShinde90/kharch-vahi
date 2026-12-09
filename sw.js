@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kharch-vahi-v3';
+const CACHE_NAME = 'kharch-vahi-v5';
 
 const APP_SHELL_ASSETS = [
   './',

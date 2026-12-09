@@ -1,6 +1,9 @@
 :root {
+  color-scheme: light;
   --bg: #FAF6F0;
+  --topbar-bg: rgba(250, 246, 240, 0.94);
   --surface: #FFFFFF;
+  --expense-bg: #FFFEFC;
   --surface-soft: #F3ECE1;
   --surface-warm: #FDF0EC;
   --text: #231B16;
@@ -8,18 +11,55 @@
   --border: #E8DFD3;
   --accent: #C84B31;
   --accent-dark: #9E341E;
+  --accent-ink: #9E341E;
   --accent-soft: #FCE8E2;
+  --accent-border: #F2C9BE;
+  --sms-border: #E4A899;
   --ok: #2D7A4F;
   --ok-soft: #E8F5EE;
   --warn: #C97A16;
+  --warn-ink: #8F5207;
   --warn-soft: #FEF4E4;
   --danger: #C0392B;
   --danger-soft: #FDECEB;
+  --danger-border: #F3C4BF;
+  --toast-bg: #231B16;
+  --toast-text: #FFFFFF;
   --shadow: 0 6px 20px rgba(45, 29, 18, 0.06);
   --radius-lg: 20px;
   --radius-md: 14px;
   --radius-sm: 10px;
   --font-sans: "Noto Sans Devanagari", "Kohinoor Devanagari", "Devanagari Sangam MN", "Mangal", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #151210;
+  --topbar-bg: rgba(21, 18, 16, 0.92);
+  --surface: #201B18;
+  --expense-bg: #251F1B;
+  --surface-soft: #2C2520;
+  --surface-warm: #31211B;
+  --text: #F5EFEA;
+  --text-muted: #B6A89D;
+  --border: #382F29;
+  --accent: #DF6347;
+  --accent-dark: #B53F25;
+  --accent-ink: #F49B86;
+  --accent-soft: #3D251F;
+  --accent-border: #633B31;
+  --sms-border: #78473B;
+  --ok: #52B87D;
+  --ok-soft: #1B3325;
+  --warn: #E89D3C;
+  --warn-ink: #F4BA6A;
+  --warn-soft: #362713;
+  --danger: #E36658;
+  --danger-soft: #3A1E1B;
+  --danger-border: #69332D;
+  --toast-bg: #F5EFEA;
+  --toast-text: #151210;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
 *,
@@ -77,7 +117,7 @@ body {
   justify-content: space-between;
   gap: 10px;
   padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-  background: rgba(250, 246, 240, 0.94);
+  background: var(--topbar-bg);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
@@ -105,21 +145,23 @@ body {
 
 .brand-title {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   line-height: 1.25;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .brand-subtitle {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .top-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
@@ -153,13 +195,31 @@ body {
   transform: scale(0.97);
 }
 
+.icon-only-btn {
+  padding: 6px 10px;
+  min-width: 40px;
+  justify-content: center;
+}
+
+@media (max-width: 429px) {
+  .btn-label-sm {
+    display: none;
+  }
+
+  .icon-btn {
+    min-width: 40px;
+    padding: 6px 10px;
+    justify-content: center;
+  }
+}
+
 /* Install Banner */
 .install-banner {
   margin: 12px 16px 0;
   padding: 12px 14px;
   border-radius: var(--radius-md);
   background: var(--surface-warm);
-  border: 1px solid #F2C9BE;
+  border: 1px solid var(--accent-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -278,9 +338,9 @@ body {
 }
 
 .chip-btn {
-  border: 1px solid #F0C4B8;
+  border: 1px solid var(--accent-border);
   background: var(--surface-warm);
-  color: var(--accent-dark);
+  color: var(--accent-ink);
   border-radius: 999px;
   padding: 5px 14px;
   font-family: inherit;
@@ -432,7 +492,7 @@ body {
 
 .budget-alert.is-warn {
   background: var(--warn-soft);
-  color: #8F5207;
+  color: var(--warn-ink);
 }
 
 .budget-alert.is-over {
@@ -581,7 +641,7 @@ body {
   padding: 12px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  background: #FFFEFC;
+  background: var(--expense-bg);
 }
 
 .expense-left {
@@ -641,7 +701,7 @@ body {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  border: 1px solid #F3D1CD;
+  border: 1px solid var(--danger-border);
   background: var(--danger-soft);
   color: var(--danger);
   display: grid;
@@ -739,7 +799,7 @@ body {
 
 .btn-soft {
   background: var(--accent-soft);
-  color: var(--accent-dark);
+  color: var(--accent-ink);
 }
 
 .btn-outline {
@@ -756,7 +816,7 @@ body {
 .btn-danger-outline {
   background: var(--danger-soft);
   color: var(--danger);
-  border-color: #F3C4BF;
+  border-color: var(--danger-border);
 }
 
 .btn-ghost-icon {
@@ -896,7 +956,7 @@ body {
   left: 14px;
   font-size: 1.1rem;
   font-weight: 700;
-  color: var(--accent-dark);
+  color: var(--accent-ink);
 }
 
 .amount-input {
@@ -913,7 +973,7 @@ body {
 
 .sms-autofill-box {
   background: var(--surface-warm);
-  border: 1px dashed #E4A899;
+  border: 1px dashed var(--sms-border);
   border-radius: var(--radius-md);
   padding: 10px 12px;
   margin-bottom: 14px;
@@ -930,7 +990,7 @@ body {
 .sms-autofill-title {
   font-size: 0.84rem;
   font-weight: 700;
-  color: var(--accent-dark);
+  color: var(--accent-ink);
 }
 
 .sms-paste-input {
@@ -989,7 +1049,7 @@ body {
 .category-pill.is-selected {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent-dark);
+  color: var(--accent-ink);
 }
 
 .modal-footer {
@@ -1049,8 +1109,8 @@ body {
   bottom: calc(82px + env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 60;
-  background: #231B16;
-  color: #FFFFFF;
+  background: var(--toast-bg);
+  color: var(--toast-text);
   padding: 10px 18px;
   border-radius: 999px;
   font-size: 0.88rem;
