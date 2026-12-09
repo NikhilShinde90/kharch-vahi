@@ -2,7 +2,8 @@ export const APP_VERSION = 1;
 
 export const STORAGE_KEYS = {
   EXPENSES: 'kharch_vahi_expenses_v1',
-  BUDGETS: 'kharch_vahi_budgets_v1'
+  BUDGETS: 'kharch_vahi_budgets_v1',
+  THEME: 'kharch_vahi_theme_v1'
 };
 
 export const MAX_EXPENSE_AMOUNT = 10000000; // ₹1 Crore
