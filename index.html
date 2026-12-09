@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#C84B31">
+  <meta name="description" content="Kharch Vahi — Offline-ready personal monthly expense tracker and budget planner">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Kharch Vahi">
+  <title>Kharch Vahi — Monthly Expense Tracker</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">₹</div>
+        <div>
+          <h1 class="brand-title">Kharch Vahi</h1>
+          <p class="brand-subtitle">Monthly Expense Tracker</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="offline-pill" class="status-pill hidden" role="status">Offline</span>
+        <button id="install-guide-btn" type="button" class="icon-btn" aria-label="Add to Home Screen" title="Add to Home Screen">
+          <span aria-hidden="true">📲</span>
+          <span class="btn-label-sm">App</span>
+        </button>
+        <button id="header-backup-btn" type="button" class="icon-btn" aria-label="Download Backup" title="Download Backup">
+          <span aria-hidden="true">⬇️</span>
+          <span class="btn-label-sm">Backup</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="install-banner" class="install-banner hidden" role="region" aria-label="Install App">
+      <div class="install-banner-text">
+        <strong>Install on your phone</strong>
+        <span>Save to your home screen for fast, offline access.</span>
+      </div>
+      <div class="install-banner-actions">
+        <button id="install-prompt-btn" type="button" class="btn btn-primary btn-sm">Install</button>
+        <button id="dismiss-install-btn" type="button" class="btn-ghost-icon" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <main class="main-content">
+      <!-- Month Picker -->
+      <section class="card month-card" aria-label="Select Month">
+        <div class="month-controls">
+          <button id="prev-month-btn" type="button" class="round-nav-btn" aria-label="Previous month">‹</button>
+          <label class="month-picker-wrap" for="month-input">
+            <span id="month-display" class="month-display"></span>
+            <span class="month-hint">Change month</span>
+            <input id="month-input" type="month" class="month-native-input" aria-label="Select month">
+          </label>
+          <button id="next-month-btn" type="button" class="round-nav-btn" aria-label="Next month">›</button>
+        </div>
+        <div id="current-month-wrap" class="current-month-wrap hidden">
+          <button id="jump-current-month-btn" type="button" class="chip-btn">Jump to current month</button>
+        </div>
+      </section>
+
+      <!-- Summary Cards -->
+      <section class="stats-grid" aria-label="Monthly Spending Summary">
+        <article class="stat-card stat-card-primary">
+          <span class="stat-label">Monthly Total</span>
+          <strong id="stat-monthly-total" class="stat-value">₹0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Today’s Spending</span>
+          <strong id="stat-today-total" class="stat-value">₹0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Entries</span>
+          <strong id="stat-entry-count" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Daily Average</span>
+          <strong id="stat-daily-avg" class="stat-value">₹0</strong>
+        </article>
+      </section>
+
+      <!-- Monthly Budget -->
+      <section class="card budget-card" aria-labelledby="budget-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="budget-heading" class="section-title">Monthly Budget</h2>
+            <p id="budget-subtitle" class="section-subtitle"></p>
+          </div>
+          <button id="open-budget-btn" type="button" class="btn btn-soft btn-sm">Set Budget</button>
+        </div>
+
+        <div id="budget-empty" class="budget-empty">
+          <p>No budget set for this month yet. Add one to track how much you have left.</p>
+        </div>
+
+        <div id="budget-details" class="budget-details hidden">
+          <div class="budget-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budget-progressbar">
+            <div id="budget-progress-fill" class="budget-progress-fill"></div>
+          </div>
+          <div class="budget-metrics">
+            <div class="budget-metric">
+              <span class="metric-label">Spent</span>
+              <strong id="budget-spent" class="metric-value">₹0</strong>
+            </div>
+            <div class="budget-metric">
+              <span class="metric-label">Used</span>
+              <strong id="budget-percent" class="metric-value">0%</strong>
+            </div>
+            <div class="budget-metric">
+              <span id="budget-remaining-label" class="metric-label">Remaining</span>
+              <strong id="budget-remaining" class="metric-value">₹0</strong>
+            </div>
+          </div>
+          <p id="budget-alert" class="budget-alert hidden" role="status"></p>
+        </div>
+      </section>
+
+      <!-- Category Breakdown -->
+      <section class="card" aria-labelledby="category-heading">
+        <div class="section-header">
+          <h2 id="category-heading" class="section-title">Spending by Category</h2>
+          <span id="category-count-badge" class="muted-badge"></span>
+        </div>
+        <div id="category-empty" class="empty-note">
+          No expenses recorded in this month yet.
+        </div>
+        <ul id="category-list" class="category-list"></ul>
+      </section>
+
+      <!-- Expense Entries & Search -->
+      <section class="card" aria-labelledby="entries-heading">
+        <div class="section-header">
+          <h2 id="entries-heading" class="section-title">Expenses</h2>
+          <span id="entries-filter-badge" class="muted-badge"></span>
+        </div>
+
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            id="search-input"
+            type="search"
+            class="search-input"
+            placeholder="Search description or category..."
+            aria-label="Search expense entries"
+            autocomplete="off"
+          >
+          <button id="clear-search-btn" type="button" class="clear-search-btn hidden" aria-label="Clear search">✕</button>
+        </div>
+
+        <div id="entries-empty" class="empty-state">
+          <div class="empty-emoji" aria-hidden="true">📒</div>
+          <p id="entries-empty-title" class="empty-title">No expenses for this month</p>
+          <p id="entries-empty-desc" class="empty-desc">Tap “+ Add Expense” below to record your first entry.</p>
+        </div>
+
+        <ul id="expense-list" class="expense-list"></ul>
+      </section>
+
+      <!-- Data & Backup -->
+      <section class="card backup-card" aria-labelledby="backup-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="backup-heading" class="section-title">Data &amp; Backup</h2>
+            <p class="section-subtitle">All data is stored privately on your device.</p>
+          </div>
+        </div>
+        <div class="backup-actions">
+          <button id="download-backup-btn" type="button" class="btn btn-secondary">
+            ⬇️ Download JSON Backup
+          </button>
+          <label for="restore-backup-input" class="btn btn-outline file-btn">
+            ⬆️ Restore from JSON Backup
+            <input id="restore-backup-input" type="file" accept="application/json,.json" class="sr-only">
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Floating CTA -->
+    <div class="floating-cta-wrap">
+      <button id="open-expense-btn" type="button" class="fab-btn">
+        <span aria-hidden="true">＋</span>
+        <span>Add Expense</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Add Expense Modal -->
+  <div id="expense-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="expense-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="expense-modal-title" class="modal-title">Add Expense</h2>
+        <button id="close-expense-modal" type="button" class="btn-ghost-icon" aria-label="Close">✕</button>
+      </div>
+      <form id="expense-form" novalidate>
+        <div class="sms-autofill-box">
+          <div class="sms-autofill-head">
+            <label for="sms-paste-input" class="sms-autofill-title">⚡ Quick Fill from Bank / UPI SMS</label>
+            <button id="paste-sms-btn" type="button" class="btn btn-soft btn-sm">📋 Paste SMS</button>
+          </div>
+          <textarea
+            id="sms-paste-input"
+            rows="2"
+            class="sms-paste-input"
+            placeholder="Paste bank/UPI message here (or Share from Android Messages directly to Kharch Vahi)"
+          ></textarea>
+          <p id="sms-parse-status" class="sms-parse-status hidden" role="status"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="expense-amount" class="form-label">Amount (₹) <span class="req">*</span></label>
+          <div class="currency-input-wrap">
+            <span class="currency-prefix" aria-hidden="true">₹</span>
+            <input
+              id="expense-amount"
+              name="amount"
+              type="text"
+              inputmode="decimal"
+              class="form-input amount-input"
+              placeholder="e.g. 250.50"
+              autocomplete="off"
+              required
+            >
+          </div>
+          <p id="error-amount" class="field-error hidden"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="expense-description" class="form-label">Description <span class="req">*</span></label>
+          <input
+            id="expense-description"
+            name="description"
+            type="text"
+            class="form-input"
+            maxlength="80"
+            placeholder="e.g. Vegetables, milk, auto fare"
+            autocomplete="off"
+            required
+          >
+          <p id="error-description" class="field-error hidden"></p>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Category <span class="req">*</span></span>
+          <div id="category-pills" class="category-pills" role="radiogroup" aria-label="Expense category"></div>
+          <input id="expense-category" name="category" type="hidden" value="groceries">
+          <p id="error-category" class="field-error hidden"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="expense-date" class="form-label">Date <span class="req">*</span></label>
+          <input id="expense-date" name="date" type="date" class="form-input" required>
+          <p id="error-date" class="field-error hidden"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancel-expense-btn" type="button" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Set Budget Modal -->
+  <div id="budget-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="budget-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="budget-modal-title" class="modal-title">Set Monthly Budget</h2>
+        <button id="close-budget-modal" type="button" class="btn-ghost-icon" aria-label="Close">✕</button>
+      </div>
+      <form id="budget-form" novalidate>
+        <p id="budget-modal-month" class="modal-month-note"></p>
+        <div class="form-group">
+          <label for="budget-amount" class="form-label">Monthly Budget (₹) <span class="req">*</span></label>
+          <div class="currency-input-wrap">
+            <span class="currency-prefix" aria-hidden="true">₹</span>
+            <input
+              id="budget-amount"
+              name="budgetAmount"
+              type="text"
+              inputmode="decimal"
+              class="form-input amount-input"
+              placeholder="e.g. 15000"
+              autocomplete="off"
+              required
+            >
+          </div>
+          <p id="error-budget" class="field-error hidden"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button id="remove-budget-btn" type="button" class="btn btn-danger-outline hidden">Remove Budget</button>
+          <button type="submit" class="btn btn-primary">Save Budget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-sheet modal-sheet-compact">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title" class="modal-title">Delete this expense?</h2>
+        <button id="close-confirm-modal" type="button" class="btn-ghost-icon" aria-label="Close">✕</button>
+      </div>
+      <p id="confirm-message" class="confirm-message"></p>
+      <div class="modal-footer">
+        <button id="cancel-confirm-btn" type="button" class="btn btn-outline">Cancel</button>
+        <button id="accept-confirm-btn" type="button" class="btn btn-danger">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add to Home Screen Guide Modal -->
+  <div id="install-guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-guide-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="install-guide-title" class="modal-title">Add to Home Screen</h2>
+        <button id="close-install-guide" type="button" class="btn-ghost-icon" aria-label="Close">✕</button>
+      </div>
+      <div class="guide-content">
+        <div class="guide-box">
+          <h3>📱 Android (Chrome)</h3>
+          <ol>
+            <li>Tap the <strong>⋮</strong> menu button in the top-right corner.</li>
+            <li>Select <strong>“Install app”</strong> or <strong>“Add to Home screen”</strong>.</li>
+            <li>Tap <strong>“Install”</strong> to confirm.</li>
+          </ol>
+        </div>
+        <div class="guide-box">
+          <h3>🍎 iPhone (Safari)</h3>
+          <ol>
+            <li>Tap the <strong>Share</strong> button at the bottom of Safari.</li>
+            <li>Scroll down and tap <strong>“Add to Home Screen”</strong>.</li>
+            <li>Tap <strong>“Add”</strong> in the top-right corner.</li>
+          </ol>
+        </div>
+        <p class="guide-note">Once opened online, this app works completely offline without internet.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="done-install-guide" type="button" class="btn btn-primary btn-full">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

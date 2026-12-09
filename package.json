@@ -1,0 +1,11 @@
+{
+  "name": "kharch-vahi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Kharch Vahi (खर्च वही) - Offline-first Marathi Personal Expense Tracker PWA",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.js"
+  }
+}
